@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meal Planner</title>
+  <link rel="stylesheet" href="sytle.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+</head>
+<body>
+
+<header>
+  <div>
+    <img src="Logo.jpg" alt="Yum Me Logo" class="logo">
+  </div>
+  <div class="head">
+    <nav>
+      <a href="#">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- FORM -->
+<form onsubmit="return false;">
+    <div class="forms">
+      <label>Enter Height (in cm)</label>
+      <input type="number" placeholder="Enter Height" id="height" required>
+    </div>
+
+    <div class="forms">
+      <label>Enter Weight (in kg)</label>
+      <input type="number" placeholder="Enter Weight" id="weight" required>
+    </div>
+
+    <div class="forms">
+      <label>Enter Age</label>
+      <input type="number" placeholder="Enter Age" id="age" required>
+    </div>
+
+    <div class="forms">
+      <label>Choose Gender</label>
+      <select id="gender" required>
+        <option value="">Select</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+    </div>
+
+    <div class="forms">
+      <label>Choose Activity Level</label>
+      <select id="activity" required>
+        <option value="">Select</option>
+        <option>Light</option>
+        <option>Moderate</option>
+        <option>Active</option>
+      </select>
+    </div>
+</form>
+
+<br>
+
+<!-- BUTTON -->
+<button class="buttons" onclick="generateMeals()">Generate Meals</button>
+
+<!-- OUTPUT -->
+<div id="meal-output" style="padding:20px; font-size:18px;"></div>
+
+<footer>
+  <p>Copyright © 2025 All Rights Reserved.</p>
+  <div class="social-icons">
+    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+  </div>
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+
+function validateInputs() {
+    const height = document.getElementById("height").value;
+    const weight = document.getElementById("weight").value;
+    const age = document.getElementById("age").value;
+    const gender = document.getElementById("gender").value;
+    const activity = document.getElementById("activity").value;
+
+    if (!height || !weight || !age || !gender || !activity) {
+        alert("Please fill all input fields to generate meals.");
+        return false;
+    }
+
+    return true;
+}
+
+async function generateMeals() {
+
+    if (!validateInputs()) return;
+
+    document.getElementById("meal-output").innerHTML = "Loading meals...";
+
+    try {
+        const breakfastData = await fetch("https://www.themealdb.com/api/json/v1/1/random.php");
+        const lunchData = await fetch("https://www.themealdb.com/api/json/v1/1/random.php");
+        const dinnerData = await fetch("https://www.themealdb.com/api/json/v1/1/random.php");
+
+        const breakfast = (await breakfastData.json()).meals[0];
+        const lunch = (await lunchData.json()).meals[0];
+        const dinner = (await dinnerData.json()).meals[0];
+
+        document.getElementById("meal-output").innerHTML = `
+            <h2>Your Meal Plan</h2><br>
+
+            <div class="meal">
+                <h3>🍳 Breakfast</h3>
+                <p><strong>${breakfast.strMeal}</strong></p>
+                <img src="${breakfast.strMealThumb}" width="200"><br>
+                <button onclick='showRecipe(${JSON.stringify(breakfast)})'>Show Recipe</button>
+            </div>
+            <hr>
+
+            <div class="meal">
+                <h3>🍛 Lunch</h3>
+                <p><strong>${lunch.strMeal}</strong></p>
+                <img src="${lunch.strMealThumb}" width="200"><br>
+                <button onclick='showRecipe(${JSON.stringify(lunch)})'>Show Recipe</button>
+            </div>
+            <hr>
+
+            <div class="meal">
+                <h3>🍽 Dinner</h3>
+                <p><strong>${dinner.strMeal}</strong></p>
+                <img src="${dinner.strMealThumb}" width="200"><br>
+                <button onclick='showRecipe(${JSON.stringify(dinner)})'>Show Recipe</button>
+            </div>
+
+            <div id="recipe-output" style="margin-top:20px;"></div>
+        `;
+    } 
+    catch (error) {
+        document.getElementById("meal-output").innerHTML = "Failed to load meals!";
+        console.error(error);
+    }
+}
+
+function showRecipe(meal) {
+    let ingredients = "";
+
+    for (let i = 1; i <= 20; i++) {
+        let ing = meal[`strIngredient${i}`];
+        let measure = meal[`strMeasure${i}`];
+
+        if (ing && ing.trim()) {
+            ingredients += `<li>${measure} ${ing}</li>`;
+        }
+    }
+
+    document.getElementById("recipe-output").innerHTML = `
+        <h2>📜 Recipe: ${meal.strMeal}</h2>
+        <img src="${meal.strMealThumb}" width="250"><br><br>
+
+        <h3>Ingredients:</h3>
+        <ul>${ingredients}</ul>
+
+        <h3>Instructions:</h3>
+        <p>${meal.strInstructions}</p>
+    `;
+}
+
+</script>
+
+</body>
+</html>
